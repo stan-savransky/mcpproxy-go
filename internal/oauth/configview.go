@@ -39,13 +39,13 @@ func RedactedConfig(cfg *config.Config) *config.Config {
 	if cfg == nil {
 		return nil
 	}
-	masked := *cfg
-	if !LiveRedaction.RedactNested("", &masked) {
+	masked := redactConfigWithTypedFields(cfg)
+	if masked == nil {
 		return nil
 	}
-	restorePublicSigners(cfg, &masked)
+	restorePublicSigners(cfg, masked)
 	masked.OAuthTokenEncryptionKey = publishOAuthTokenKey(cfg.OAuthTokenEncryptionKey, masked.OAuthTokenEncryptionKey)
-	return &masked
+	return masked
 }
 
 // publishOAuthTokenKey is the Spec 123 masking policy for
